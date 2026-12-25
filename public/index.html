@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0E14" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Ambil tautan media dari platform yang didukung. Gunakan hanya konten yang Anda miliki atau berhak unduh.">
+  <title>Tool-Down · Pengambil media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Lewati ke alat</a>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Tool-Down, beranda"><span class="brand-mark" aria-hidden="true">↓</span><span>Tool-Down</span></a>
+    <div class="header-note"><span class="status-dot" aria-hidden="true"></span><span id="service-state">Memeriksa layanan</span></div>
+  </header>
+  <main id="main" class="layout">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">ALAT MEDIA / 01</p>
+      <h1 id="page-title">Simpan media<br><span>dari tautan.</span></h1>
+      <p class="lead">Tempel tautan dari platform yang didukung. Pilih provider bila perlu, lalu ambil hasilnya.</p>
+      <div class="boundary"><span class="boundary-icon" aria-hidden="true">i</span><p>Gunakan hanya untuk konten milik Anda atau konten yang Anda berhak unduh. Tool-Down tidak membuka konten privat atau melewati DRM.</p></div>
+      <div class="coverage"><span class="eyebrow">KATEGORI TERSEDIA</span><div class="coverage-list" id="coverage-list" aria-live="polite"><span class="skeleton">Memuat kategori…</span></div></div>
+    </section>
+
+    <section class="workbench" aria-label="Form pengambil media">
+      <div class="workbench-head"><div><p class="eyebrow">JALUR UNDUH</p><h2>Siapkan tautan</h2></div><span class="step-label">LANGKAH <b>01—03</b></span></div>
+      <form id="scrape-form" novalidate>
+        <div class="field-group">
+          <label for="media-url"><span class="field-index">01</span> Tautan media</label>
+          <div class="url-wrap"><input id="media-url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="https://…" required aria-describedby="url-help url-error"><button class="clear-btn" type="button" id="clear-url" aria-label="Hapus tautan" hidden>Hapus</button></div>
+          <p class="field-help" id="url-help">Tautan publik dari platform yang didukung.</p><p class="field-error" id="url-error" role="alert"></p>
+        </div>
+        <div class="field-grid">
+          <div class="field-group"><label for="category"><span class="field-index">02</span> Platform</label><select id="category" name="category" required disabled><option value="">Memuat platform…</option></select></div>
+          <div class="field-group"><label for="provider"><span class="field-index">03</span> Provider</label><select id="provider" name="provider" disabled><option value="auto">Otomatis</option></select><p class="field-help">Otomatis mencoba provider yang tersedia.</p></div>
+        </div>
+        <button class="primary" type="submit" id="submit-btn"><span class="btn-label">Cari media</span><span aria-hidden="true">↗</span></button>
+        <p class="form-note">Hasil bergantung pada ketersediaan sumber dan provider.</p>
+      </form>
+      <section class="result-area" id="result-area" aria-live="polite" aria-atomic="true" hidden></section>
+      <footer class="workbench-foot"><span>TOOL-DOWN <i>/</i> SCRAPER</span><span>API eksternal</span></footer>
+    </section>
+  </main>
+  <footer class="page-foot"><span>Tool-Down</span><span>Konten berizin saja · Hasil diproses oleh layanan scraper eksternal</span></footer>
+</body>
+</html>
