@@ -16,9 +16,12 @@ const server = http.createServer(async (req, res) => {
       const body = await upstream.text();
       res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' });
       return res.end(body);
-    } catch {
-      res.writeHead(502, { 'content-type': 'application/json' });
-      return res.end(JSON.stringify({ detail: 'Daftar provider tidak dapat dimuat. Periksa koneksi ke layanan scraper.' }));
+    } catch (err) {
+      res.writeHead(502, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+      const detail = err?.name === 'TimeoutError'
+        ? 'Layanan kategori melewati batas waktu.'
+        : 'Server Tool-Down tidak dapat menghubungi API kategori. Periksa koneksi keluar dan alamat SCRAPER_API_BASE.';
+      return res.end(JSON.stringify({ detail }));
     }
   }
   if (requestUrl.pathname === '/api/scrape' && req.method === 'POST') {

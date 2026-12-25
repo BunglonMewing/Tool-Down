@@ -10,31 +10,55 @@ const clearButton = document.querySelector('#clear-url');
 const serviceState = document.querySelector('#service-state');
 let providersByCategory = {};
 
-function setService(ok, message) {
+function setService(ok, message, pending = false) {
   serviceState.textContent = message;
-  serviceState.previousElementSibling.className = `status-dot ${ok ? 'ok' : 'err'}`;
+  serviceState.previousElementSibling.className = `status-dot${ok ? ' ok' : pending ? '' : ' err'}`;
 }
 function categoryLabel(value) {
   return ({ applemusic: 'Apple Music', bandcamp: 'Bandcamp', bilibili: 'Bilibili', douyin: 'Douyin', facebook: 'Facebook', instagram: 'Instagram', pinterest: 'Pinterest', pixiv: 'Pixiv', reddit: 'Reddit', rednote: 'Rednote', soundcloud: 'SoundCloud', spotify: 'Spotify', terabox: 'TeraBox', threads: 'Threads', tiktok: 'TikTok', twitter: 'X / Twitter', youtube: 'YouTube' })[value] || value;
 }
 async function loadCategories() {
+  categorySelect.disabled = true;
+  categorySelect.replaceChildren(new Option('Memuat kategori…', ''));
+  coverageList.className = 'coverage-list';
+  coverageList.textContent = 'Menghubungi layanan kategori…';
+  setService(false, 'Memeriksa layanan', true);
   try {
-    const response = await fetch('/api/categories', { headers: { accept: 'application/json' } });
-    const payload = await response.json();
-    if (!response.ok || !payload.categories) throw new Error(payload.detail || 'Format kategori tidak dikenal.');
+    const response = await fetch('/api/categories', { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(15000) });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok || !payload.categories || typeof payload.categories !== 'object') {
+      const detail = typeof payload.detail === 'string' ? payload.detail : payload.detail?.message;
+      throw new Error(detail || `Server kategori merespons dengan status ${response.status}.`);
+    }
     providersByCategory = payload.categories;
     const names = Object.keys(providersByCategory).filter((name) => !['resolver', 'comic', 'anime'].includes(name));
+    if (!names.length) throw new Error('Layanan merespons, tetapi belum menyediakan kategori media.');
     categorySelect.replaceChildren(new Option('Pilih platform', ''));
     names.forEach((name) => categorySelect.add(new Option(categoryLabel(name), name)));
     categorySelect.disabled = false;
     coverageList.replaceChildren(...names.map((name) => { const chip = document.createElement('span'); chip.className = 'platform-chip'; chip.textContent = categoryLabel(name); return chip; }));
     setService(true, 'Layanan tersedia');
   } catch (error) {
+    const detail = error?.name === 'TimeoutError'
+      ? 'Waktu tunggu habis saat menghubungi layanan kategori.'
+      : error?.message === 'Failed to fetch' || error?.name === 'TypeError'
+        ? 'Proxy lokal tidak merespons. Jalankan “node server.js”, lalu buka http://localhost:4173 (jangan buka public/index.html langsung).'
+        : error?.message || 'Terjadi kendala saat memuat kategori.';
     categorySelect.replaceChildren(new Option('Kategori tidak tersedia', ''));
     categorySelect.disabled = true;
-    coverageList.textContent = 'Daftar kategori gagal dimuat.';
+    coverageList.replaceChildren();
+    const message = document.createElement('p');
+    message.className = 'coverage-error';
+    message.setAttribute('role', 'alert');
+    message.textContent = detail;
+    const retry = document.createElement('button');
+    retry.className = 'retry-btn';
+    retry.type = 'button';
+    retry.textContent = 'Coba muat ulang';
+    retry.addEventListener('click', loadCategories, { once: true });
+    coverageList.append(message, retry);
     coverageList.className = 'coverage-list state-message error';
-    setService(false, 'Layanan tidak tersambung');
+    setService(false, 'Kategori gagal dimuat');
   }
 }
 categorySelect.addEventListener('change', () => {
