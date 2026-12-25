@@ -3,7 +3,7 @@ import { URL } from 'node:url';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const API = process.env.SCRAPER_API_BASE || 'http://160.19.167.234:10431';
+const API = process.env.SCRAPER_API_BASE || 'http://160.19.167.234:10156';
 const PORT = Number(process.env.PORT || 4173);
 const PUBLIC_DIR = new URL('./public/', import.meta.url);
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
