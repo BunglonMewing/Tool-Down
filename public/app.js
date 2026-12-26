@@ -9,6 +9,8 @@ const coverageList = document.querySelector('#coverage-list');
 const clearButton = document.querySelector('#clear-url');
 const serviceState = document.querySelector('#service-state');
 let providersByCategory = {};
+let currentDownloadUrl = null;
+let currentMediaType = null;
 
 function setService(ok, message, pending = false) {
   serviceState.textContent = message;
@@ -86,28 +88,75 @@ function showError(message) {
   resultArea.hidden = false;
   const box = document.createElement('div'); box.className = 'state-message error'; box.setAttribute('role', 'alert'); box.textContent = message; resultArea.replaceChildren(box);
 }
-function renderResult(payload) {
-  const data = payload?.result ?? payload?.data ?? payload;
-  if (payload?.status === false || payload?.success === false) throw new Error(payload?.message || data?.message || 'Provider tidak menemukan media.');
-  const title = String(data?.title || data?.name || 'Media ditemukan');
-  const type = String(data?.type || data?.media_type || 'media');
+function resultHeadFor(data) {
   const head = document.createElement('div'); head.className = 'result-head';
   const thumbUrl = safeDownloadUrl(data?.thumbnail || data?.cover || data?.image);
   if (thumbUrl) { const image = document.createElement('img'); image.className = 'result-thumb'; image.src = thumbUrl; image.alt = ''; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer'; image.onerror = () => image.replaceWith(Object.assign(document.createElement('div'), { className: 'result-thumb-placeholder', textContent: 'MEDIA' })); head.append(image); }
-  else { const placeholder = document.createElement('div'); placeholder.className = 'result-thumb-placeholder'; placeholder.textContent = type.toUpperCase().slice(0, 6); head.append(placeholder); }
-  const info = document.createElement('div'); const titleEl = document.createElement('div'); titleEl.className = 'result-title'; titleEl.textContent = title; const meta = document.createElement('div'); meta.className = 'result-meta'; meta.textContent = type; info.append(titleEl, meta); head.append(info);
+  else { const placeholder = document.createElement('div'); placeholder.className = 'result-thumb-placeholder'; placeholder.textContent = (String(data?.type || data?.media_type || 'media')).toUpperCase().slice(0, 6); head.append(placeholder); }
+  const info = document.createElement('div'); const titleEl = document.createElement('div'); titleEl.className = 'result-title'; titleEl.textContent = String(data?.title || data?.name || 'Media ditemukan'); const meta = document.createElement('div'); meta.className = 'result-meta'; meta.textContent = String(data?.type || data?.media_type || 'media'); info.append(titleEl, meta); head.append(info);
+  return head;
+}
+function playerControls(type, streamUrl) {
+  const isVideo = type === 'video' || type === 'video_url' || type === 'mp4' || type === 'stream';
+  currentMediaType = type;
+  currentDownloadUrl = streamUrl;
+
+  const controls = document.createElement('div'); controls.className = 'player-controls';
+
+  if (isVideo && streamUrl) {
+    const player = document.createElement('video');
+    player.className = 'result-video';
+    player.controls = true;
+    player.preload = 'metadata';
+    player.playsInline = true;
+    player.src = streamUrl;
+    player.setAttribute('playsinline', '');
+    player.width = 100;
+    player.height = 56;
+    controls.append(player);
+  } else if (streamUrl) {
+    const audio = document.createElement('audio');
+    audio.className = 'result-audio';
+    audio.controls = true;
+    audio.preload = 'metadata';
+    audio.src = streamUrl;
+    controls.append(audio);
+  }
+
+  const actions = document.createElement('div'); actions.className = 'player-actions';
+  if (streamUrl) {
+    const playBtn = document.createElement('button'); playBtn.className = 'primary play-btn'; playBtn.type = 'button'; playBtn.textContent = isVideo ? 'Putar video' : 'Putar audio'; playBtn.addEventListener('click', () => { const media = controls.querySelector(isVideo ? 'video' : 'audio'); if (media) media.play().catch(() => {}); });
+    const dlBtn = document.createElement('a'); dlBtn.className = 'primary download-btn'; dlBtn.href = streamUrl; dlBtn.download = ''; dlBtn.rel = 'noopener'; dlBtn.textContent = 'Unduh'; actions.append(playBtn, dlBtn);
+  } else {
+    const note = document.createElement('p'); note.className = 'field-help'; note.textContent = 'Provider mengembalikan metadata, tetapi tidak memberikan tautan media yang dapat diputar atau diunduh.'; actions.append(note);
+  }
+  controls.append(actions);
+  return controls;
+}
+function renderResult(payload) {
+  const data = payload?.result ?? payload?.data ?? payload;
+  if (payload?.status === false || payload?.success === false) throw new Error(payload?.message || data?.message || 'Provider tidak menemukan media.');
+  const head = resultHeadFor(data);
+
   const items = Array.isArray(data?.downloads) ? data.downloads : Array.isArray(data?.links) ? data.links : [];
   const list = document.createElement('div'); list.className = 'downloads';
+  let streamUrl = null;
   for (const item of items) {
     const href = safeDownloadUrl(item?.url || item?.download_url || item?.link);
     if (!href) continue;
     const link = document.createElement('a'); link.className = 'download-link'; link.href = href; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    const label = document.createElement('span'); label.textContent = [item.quality, item.type].filter(Boolean).join(' · ') || 'Buka hasil'; const action = document.createElement('span'); action.textContent = 'Buka ↗'; link.append(label, action); list.append(link);
+    const label = document.createElement('span'); label.textContent = [item.quality, item.type].filter(Boolean).join(' · ') || 'Buka hasil';
+    const action = document.createElement('span'); action.textContent = 'Buka ↗';
+    link.append(label, action); list.append(link);
+    if (!streamUrl) streamUrl = href;
   }
   if (!items.length && safeDownloadUrl(data?.url || data?.download_url)) {
     const link = document.createElement('a'); link.className = 'download-link'; link.href = safeDownloadUrl(data.url || data.download_url); link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Buka tautan hasil ↗'; list.append(link);
+    if (!streamUrl) streamUrl = safeDownloadUrl(data.url || data.download_url);
   }
+
   const section = document.createElement('div'); section.append(head);
+  section.append(playerControls(String(data?.type || data?.media_type || 'media'), streamUrl));
   if (list.children.length) section.append(list); else { const note = document.createElement('p'); note.className = 'field-help'; note.textContent = 'Provider mengembalikan metadata, tetapi tidak memberikan tautan unduh yang dapat dibuka.'; section.append(note); }
   resultArea.replaceChildren(section);
 }

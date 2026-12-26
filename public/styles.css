@@ -94,8 +94,18 @@ select:disabled, button:disabled { opacity: .55; cursor: not-allowed; }
 .workbench-foot i { color: var(--border-strong); font-style: normal; }
 .page-foot { max-width: 1050px; margin: 0 auto; padding: 0 0 max(18px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 11px; }
 .page-foot span:first-child { color: var(--text); font-weight: 600; }
-@media (hover: hover) and (pointer: fine) { .primary:hover:not(:disabled) { filter: brightness(1.08); } .download-link:hover { border-color: var(--accent); background: var(--bg-soft); } .retry-btn:hover { border-color: var(--accent); background: var(--bg-soft); } }
+
+.player-controls { margin-top: 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--card2); padding: 14px 14px 10px; width: 100%; }
+.result-video, .result-audio { width: 100%; max-height: 260px; border-radius: 8px; background: #000; display: block; margin-bottom: 10px; }
+.player-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.play-btn, .download-btn { flex: 1 1 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; font-weight: 700; cursor: pointer; }
+.play-btn { background: var(--accent); color: var(--on-accent); }
+.download-btn { background: var(--card2); color: var(--text); border: 1px solid var(--border-strong); }
+
+@media (hover: hover) and (pointer: fine) { .primary:hover:not(:disabled) { filter: brightness(1.08); } .download-link:hover { border-color: var(--accent); background: var(--bg-soft); } .retry-btn:hover { border-color: var(--accent); background: var(--bg-soft); } .play-btn:hover:not(:disabled) { filter: brightness(1.08); } .download-btn:hover { border-color: var(--accent); background: var(--bg-soft); } }
 .primary:active:not(:disabled) { filter: brightness(.9); }
+.play-btn:active:not(:disabled) { filter: brightness(.9); }
+.download-btn:active { background: var(--card2); }
 .clear-btn:active, .retry-btn:active { background: var(--card2); }
 @media (max-width: 800px) { .layout { grid-template-columns: 1fr; max-width: 560px; gap: 34px; padding-top: 44px; } .intro h1 { font-size: clamp(40px, 9vw, 58px); } .coverage { margin-top: 28px; } .workbench { order: 2; } .page-foot { max-width: 560px; } }
 @media (max-width: 540px) { body { padding-right: max(16px, env(safe-area-inset-right)); padding-left: max(16px, env(safe-area-inset-left)); } .topbar { height: 62px; } .layout { padding-top: 34px; gap: 27px; } .intro h1 { font-size: 43px; letter-spacing: -1.8px; } .lead { font-size: 15px; } .boundary { margin-top: 20px; } .coverage { margin-top: 23px; } .workbench { padding: 20px 16px 14px; } .workbench-head { margin-bottom: 20px; } .field-grid { grid-template-columns: 1fr; gap: 0; } .page-foot { padding: 14px 0 max(18px, env(safe-area-inset-bottom)); align-items: flex-start; flex-direction: column; gap: 2px; } .header-note { font-size: 10px; } }
